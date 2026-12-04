@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar resultado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <a class="small" th:href="@{/organizador/torneos/{id}/partidas(id=${torneo.id})}">&larr; Volver a las llaves</a>
+    <h1 class="h3 mt-1 mb-1">Registrar resultado</h1>
+    <p class="text-muted" th:text="${torneo.nombre} + ' · Ronda ' + ${partida.ronda}">Torneo</p>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <form method="post" novalidate
+          th:action="@{/organizador/torneos/{t}/partidas/{p}/resultado(t=${torneo.id}, p=${partida.id})}">
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <div class="card card-cz h-100"><div class="card-body">
+                    <h2 class="h5" th:text="${partida.inscripcionA.jugador != null} ? ${partida.inscripcionA.jugador.nombreUsuario} : ${partida.inscripcionA.equipo.nombre}">Lado A</h2>
+                    <div class="mb-3">
+                        <label class="form-label" for="puntajeA">Puntaje del lado A</label>
+                        <input type="number" min="0" class="form-control" id="puntajeA" name="puntajeA"
+                               th:value="${valores['puntajeA']}" required>
+                    </div>
+                    <th:block th:if="${porEquipos}">
+                        <p class="small text-muted mb-1">Puntaje individual de cada jugador</p>
+                        <div class="input-group input-group-sm mb-2" th:each="j : ${jugadoresA}">
+                            <span class="input-group-text" th:text="${j.nombreUsuario}">jugador</span>
+                            <input type="number" min="0" class="form-control" th:name="'ind_' + ${j.id}"
+                                   th:value="${valores['ind_' + j.id]}" required>
+                        </div>
+                    </th:block>
+                </div></div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card card-cz h-100"><div class="card-body">
+                    <h2 class="h5" th:text="${partida.inscripcionB.jugador != null} ? ${partida.inscripcionB.jugador.nombreUsuario} : ${partida.inscripcionB.equipo.nombre}">Lado B</h2>
+                    <div class="mb-3">
+                        <label class="form-label" for="puntajeB">Puntaje del lado B</label>
+                        <input type="number" min="0" class="form-control" id="puntajeB" name="puntajeB"
+                               th:value="${valores['puntajeB']}" required>
+                    </div>
+                    <th:block th:if="${porEquipos}">
+                        <p class="small text-muted mb-1">Puntaje individual de cada jugador</p>
+                        <div class="input-group input-group-sm mb-2" th:each="j : ${jugadoresB}">
+                            <span class="input-group-text" th:text="${j.nombreUsuario}">jugador</span>
+                            <input type="number" min="0" class="form-control" th:name="'ind_' + ${j.id}"
+                                   th:value="${valores['ind_' + j.id]}" required>
+                        </div>
+                    </th:block>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-cz">Guardar resultado</button>
+            <a class="btn btn-outline-secondary" th:href="@{/organizador/torneos/{id}/partidas(id=${torneo.id})}">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

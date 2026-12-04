@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Torneos de videojuegos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main>
+    <!-- Portada -->
+    <div class="container pt-4">
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <section class="hero p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <h1 class="fw-bold mb-3">Cada partida cuenta. Gana la final.</h1>
+                    <p class="lead mb-4">Inscríbete en un torneo, sube en el ranking y deja tus estadísticas a la vista de todos.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-cz btn-lg" th:href="@{/registro}">Crear cuenta</a>
+                        <a class="btn btn-outline-secondary btn-lg" th:href="@{/torneos}">Ver torneos abiertos</a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="match-card" role="img" aria-label="Ejemplo de una partida: neo_21 gana 13 a 9 contra kira_x">
+                        <div class="match-head"><span>Ronda 2</span><span>Valorant</span></div>
+                        <div class="match-row winner"><span class="side">neo_21</span><span class="score">13</span></div>
+                        <div class="match-row loser"><span class="side">kira_x</span><span class="score">9</span></div>
+                        <div class="match-foot">Partida de ejemplo</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marcador con datos reales de la plataforma -->
+        <!--/*DIN-INICIO:marcador*/-->
+        <p class="scoreboard">
+            <span><strong th:text="${totalTorneosAbiertos}">3</strong>
+                  <span th:text="${totalTorneosAbiertos == 1} ? 'torneo con inscripciones abiertas' : 'torneos con inscripciones abiertas'">torneos con inscripciones abiertas</span></span>
+            <span><strong th:text="${totalJugadores}">48</strong>
+                  <span th:text="${totalJugadores == 1} ? 'jugador registrado' : 'jugadores registrados'">jugadores registrados</span></span>
+            <span><strong th:text="${partidasJugadas}">126</strong>
+                  <span th:text="${partidasJugadas == 1} ? 'partida jugada' : 'partidas jugadas'">partidas jugadas</span></span>
+        </p>
+        <!--/*DIN-FIN:marcador*/-->
+    </div>
+
+    <!-- Torneo destacado: el abierto con premio que empieza primero (datos reales) -->
+    <!--/*DIN-INICIO:destacado*/-->
+    <section class="container seccion-landing" th:if="${destacado != null}">
+        <div th:replace="~{fragments/destacado :: destacado}"></div>
+    </section>
+    <!--/*DIN-FIN:destacado*/-->
+
+    <!-- Torneos abiertos (datos reales). Si ya hay uno destacado, aquí van los demás -->
+    <section class="container seccion-landing" th:if="${destacado == null or !#lists.isEmpty(torneosAbiertos)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <h2 class="h2 mb-1" th:text="${destacado != null} ? 'Más torneos con inscripciones abiertas' : 'Torneos que puedes jugar ahora'">Torneos que puedes jugar ahora</h2>
+                <p class="text-muted mb-0">Los próximos en empezar.</p>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/torneos}">Ver todos los torneos</a>
+        </div>
+
+        <!--/*DIN-INICIO:torneos*/-->
+        <div class="alert alert-secondary" th:if="${#lists.isEmpty(torneosAbiertos)}">
+            Ahora mismo no hay torneos con inscripciones abiertas. Crea tu cuenta y te los mostramos aquí apenas se abran.
+        </div>
+        <div class="row g-3" th:unless="${#lists.isEmpty(torneosAbiertos)}">
+            <div class="col-md-6 col-lg-4" th:each="t : ${torneosAbiertos}">
+                <div class="card card-cz h-100"><div class="card-body d-flex flex-column">
+                    <h3 class="h5" th:text="${t.nombre}">Torneo</h3>
+                    <p class="mb-2">
+                        <span class="badge bg-secondary" th:text="${t.videojuego.nombre}">Juego</span>
+                        <span class="badge bg-info" th:text="${t.modalidad.etiqueta}">Individual</span>
+                    </p>
+                    <p class="premio mb-2" th:if="${t.premio != null}"><i class="bi bi-trophy-fill me-1"></i><span th:text="${t.premio}">Trofeo</span></p>
+                    <p class="small text-muted mb-1">Cupos: <strong th:text="${t.cuposMaximos}">8</strong></p>
+                    <p class="small text-muted mb-3">Empieza el <span th:text="${#temporals.format(t.fechaInicio, 'dd/MM/yyyy HH:mm')}">fecha</span></p>
+                    <a class="btn btn-outline-secondary btn-sm mt-auto align-self-start" th:href="@{/torneos}">Ver e inscribirme</a>
+                </div></div>
+            </div>
+        </div>
+        <!--/*DIN-FIN:torneos*/-->
+    </section>
+
+    <!-- Videojuegos del catálogo (datos reales) -->
+    <section class="container seccion-landing" th:unless="${#lists.isEmpty(videojuegos)}">
+        <h2 class="h2 mb-3">Videojuegos disponibles</h2>
+        <!--/*DIN-INICIO:juegos*/-->
+        <div class="d-flex flex-wrap gap-2">
+            <span class="chip-juego" th:each="v : ${videojuegos}">
+                <span th:text="${v.nombre}">Juego</span>
+                <small th:text="${v.jugadoresPorEquipo == 1} ? 'individual' : ${v.jugadoresPorEquipo} + ' por equipo'">5 por equipo</small>
+            </span>
+        </div>
+        <!--/*DIN-FIN:juegos*/-->
+    </section>
+
+    <!-- Llamada final -->
+    <section class="container seccion-landing">
+        <div class="cta-final">
+            <div>
+                <h2 class="h2 mb-1">Tu próxima partida empieza con una cuenta.</h2>
+                <p class="mb-0">Regístrate, elige un torneo y deja que cada resultado sume a tus estadísticas.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-gold btn-lg" th:href="@{/registro}">Crear cuenta</a>
+                <a class="btn btn-outline-secondary btn-lg" th:href="@{/login}">Ya tengo cuenta</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

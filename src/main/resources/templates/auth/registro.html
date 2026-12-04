@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registro')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4">Crear cuenta de jugador</h1>
+
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:action="@{/registro}" th:object="${registroForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="nombreCompleto" class="form-label">Nombre completo</label>
+                            <input type="text" class="form-control" id="nombreCompleto"
+                                   th:field="*{nombreCompleto}" th:errorclass="is-invalid" maxlength="120">
+                            <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nombreUsuario" class="form-label">Nombre de usuario</label>
+                            <input type="text" class="form-control" id="nombreUsuario"
+                                   th:field="*{nombreUsuario}" th:errorclass="is-invalid"
+                                   maxlength="30" autocomplete="username">
+                            <div class="invalid-feedback" th:errors="*{nombreUsuario}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="correo" class="form-label">Correo electrónico</label>
+                            <input type="email" class="form-control" id="correo"
+                                   th:field="*{correo}" th:errorclass="is-invalid"
+                                   maxlength="120" autocomplete="email">
+                            <div class="invalid-feedback" th:errors="*{correo}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="clave" class="form-label">Contraseña (mínimo 8 caracteres)</label>
+                            <input type="password" class="form-control" id="clave"
+                                   th:field="*{clave}" th:errorclass="is-invalid"
+                                   maxlength="72" autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{clave}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-cz w-100">Registrarme</button>
+                    </form>
+
+                    <hr>
+                    <p class="small mb-0">¿Ya tienes cuenta? <a th:href="@{/login}">Ingresar</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

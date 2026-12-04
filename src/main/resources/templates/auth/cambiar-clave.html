@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cambiar contraseña')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-3">Cambiar contraseña</h1>
+
+                    <div class="alert alert-warning" th:if="${obligatorio}">
+                        Por seguridad debes definir una contraseña nueva antes de continuar.
+                    </div>
+
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:action="@{/cambiar-clave}" th:object="${cambioClaveForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="clave" class="form-label">Nueva contraseña (mínimo 8 caracteres)</label>
+                            <input type="password" class="form-control" id="clave"
+                                   th:field="*{clave}" th:errorclass="is-invalid"
+                                   maxlength="72" autocomplete="new-password" autofocus>
+                            <div class="invalid-feedback" th:errors="*{clave}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confirmarClave" class="form-label">Confirmar contraseña</label>
+                            <input type="password" class="form-control" id="confirmarClave"
+                                   th:field="*{confirmarClave}" th:errorclass="is-invalid"
+                                   maxlength="72" autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{confirmarClave}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-cz w-100">Guardar contraseña</button>
+                    </form>
+
+                    <p class="small text-muted mt-3 mb-0" th:if="${obligatorio}">
+                        ¿No quieres continuar? Usa <strong>Salir</strong> en el menú de tu usuario.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

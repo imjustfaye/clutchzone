@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ranking')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-1">Ranking</h1>
+    <p class="text-muted">
+        Los 10 mejores jugadores por victorias; los puntos acumulados desempatan. Solo cuentan partidas jugadas.
+    </p>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <form method="get" th:action="@{/ranking}" class="row g-2 align-items-end mb-4">
+        <div class="col-sm-6 col-md-4">
+            <label for="juego" class="form-label">Videojuego</label>
+            <select class="form-select" id="juego" name="juego" onchange="this.form.submit()">
+                <option th:each="v : ${videojuegos}" th:value="${v.id}"
+                        th:selected="${seleccionado != null and seleccionado.id == v.id}"
+                        th:text="${v.activo} ? ${v.nombre} : ${v.nombre} + ' (desactivado)'">Juego</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Ver ranking</button>
+        </div>
+    </form>
+
+    <div class="alert alert-warning" th:if="${juegoNoEncontrado}">El videojuego solicitado no existe.</div>
+
+    <div class="alert alert-secondary" th:if="${#lists.isEmpty(videojuegos)}">
+        Todavía no hay videojuegos en el catálogo.
+    </div>
+
+    <div class="alert alert-secondary"
+         th:if="${seleccionado != null and #lists.isEmpty(ranking)}">
+        Todavía no hay partidas jugadas en <strong th:text="${seleccionado.nombre}">este juego</strong>:
+        el ranking está vacío.
+    </div>
+
+    <div class="card card-cz" th:unless="${#lists.isEmpty(ranking)}">
+        <div class="card-body pb-2">
+            <h2 class="h5 mb-0" th:text="'Top ' + ${#lists.size(ranking)} + ' · ' + ${seleccionado.nombre}">Top 10</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th style="width: 4rem;">#</th><th>Jugador</th>
+                    <th class="text-end">Victorias</th><th class="text-end">Puntos</th><th class="text-end">Partidas</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r, st : ${ranking}" th:classappend="${st.count le 3} ? ('rank-top rank-' + ${st.count})">
+                    <td><span class="rank-badge" th:text="${st.count}">1</span></td>
+                    <td th:text="${r.nombreUsuario}">usuario</td>
+                    <td class="text-end" th:text="${r.victorias}">0</td>
+                    <td class="text-end" th:text="${r.puntos}">0</td>
+                    <td class="text-end" th:text="${r.partidas}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

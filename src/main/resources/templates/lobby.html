@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Lobby')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <h1 class="visually-hidden">Lobby</h1>
+
+    <!-- Torneo destacado -->
+    <div class="mb-5" th:if="${destacado != null}">
+        <div th:replace="~{fragments/destacado :: destacado}"></div>
+    </div>
+    <div class="alert alert-secondary mb-5" th:if="${destacado == null}">
+        Ahora mismo no hay torneos con inscripciones abiertas.
+    </div>
+
+    <!-- Torneos y ranking por videojuego -->
+    <h2 class="h3 mb-3">Por videojuego</h2>
+    <div class="alert alert-secondary" th:if="${#lists.isEmpty(juegosLobby)}">Todavía no hay videojuegos activos.</div>
+
+    <th:block th:unless="${#lists.isEmpty(juegosLobby)}">
+        <ul class="nav nav-pills mb-3" role="tablist">
+            <li class="nav-item" role="presentation" th:each="j, st : ${juegosLobby}">
+                <button type="button" class="nav-link" role="tab" data-bs-toggle="pill"
+                        th:classappend="${st.first} ? 'active'"
+                        th:attr="data-bs-target=${'#juego-' + j.juego.id},aria-controls=${'juego-' + j.juego.id}"
+                        th:text="${j.juego.nombre}">Valorant</button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade" role="tabpanel" th:each="j, st : ${juegosLobby}"
+                 th:id="${'juego-' + j.juego.id}" th:classappend="${st.first} ? 'show active'">
+                <div class="row g-4">
+
+                    <!-- Torneos del videojuego -->
+                    <div class="col-lg-7">
+                        <h3 class="h5">Torneos</h3>
+                        <div class="alert alert-secondary" th:if="${#lists.isEmpty(j.torneos)}">
+                            Este videojuego todavía no tiene torneos públicos.
+                        </div>
+                        <div class="card card-cz" th:unless="${#lists.isEmpty(j.torneos)}">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item" th:each="t : ${j.torneos}">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <strong th:text="${t.nombre}">Copa Clutch</strong>
+                                            <div class="small text-muted">
+                                                <span th:text="${t.modalidad.etiqueta}">Por equipos</span>,
+                                                <span th:text="${t.cuposMaximos} + ' cupos'">8 cupos</span>
+                                            </div>
+                                            <div class="premio small" th:if="${t.premio != null}" th:text="${t.premio}">Trofeo</div>
+                                            <div class="small text-muted">
+                                                Empieza el <span th:text="${#temporals.format(t.fechaInicio, 'dd/MM/yyyy HH:mm')}">05/12/2026 18:00</span>
+                                            </div>
+                                        </div>
+                                        <span class="badge flex-shrink-0" th:classappend="${t.estado.name() == 'BORRADOR'} ? 'bg-secondary' : (${t.estado.name() == 'INSCRIPCIONES'} ? 'bg-info' : (${t.estado.name() == 'EN_CURSO'} ? 'bg-warning text-dark' : 'bg-success'))" th:text="${t.estado.etiqueta}">Inscripciones abiertas</span>
+                                    </div>
+                                    <a class="btn btn-outline-secondary btn-sm mt-2" th:if="${t.estado.name() == 'INSCRIPCIONES'}"
+                                       th:href="@{/torneos}">Ver e inscribirme</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Ranking del videojuego -->
+                    <div class="col-lg-5">
+                        <h3 class="h5">Mejores jugadores</h3>
+                        <div class="alert alert-secondary" th:if="${#lists.isEmpty(j.ranking)}">
+                            Todavía no hay partidas jugadas: el ranking está vacío.
+                        </div>
+                        <div class="card card-cz" th:unless="${#lists.isEmpty(j.ranking)}">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                    <tr><th style="width: 3.5rem;">#</th><th>Jugador</th><th class="text-end">Victorias</th><th class="text-end">Puntos</th></tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="r, rs : ${j.ranking}" th:classappend="${rs.count le 3} ? ('rank-top rank-' + ${rs.count})">
+                                        <td><span class="rank-badge" th:text="${rs.count}">1</span></td>
+                                        <td th:text="${r.nombreUsuario}">usuario</td>
+                                        <td class="text-end" th:text="${r.victorias}">0</td>
+                                        <td class="text-end" th:text="${r.puntos}">0</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <p class="small mt-2 mb-0"><a th:href="@{/ranking(juego=${j.juego.id})}">Ver el ranking completo</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

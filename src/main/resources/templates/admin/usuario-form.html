@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${esNuevo} ? 'Nuevo usuario' : 'Editar usuario')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4" th:text="${esNuevo} ? 'Nuevo usuario' : 'Editar usuario'">Usuario</h1>
+
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:object="${usuarioForm}" method="post" novalidate
+                          th:action="${esNuevo} ? @{/admin/usuarios} : @{/admin/usuarios/{id}(id=${usuarioForm.id})}">
+
+                        <div class="mb-3">
+                            <label for="nombreCompleto" class="form-label">Nombre completo</label>
+                            <input type="text" class="form-control" id="nombreCompleto"
+                                   th:field="*{nombreCompleto}" th:errorclass="is-invalid" maxlength="120">
+                            <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nombreUsuario" class="form-label">Nombre de usuario</label>
+                            <input type="text" class="form-control" id="nombreUsuario"
+                                   th:field="*{nombreUsuario}" th:errorclass="is-invalid"
+                                   th:readonly="${esMismo}" maxlength="50">
+                            <div class="form-text" th:if="${esMismo}">No puedes cambiar tu propio usuario en sesión.</div>
+                            <div class="invalid-feedback" th:errors="*{nombreUsuario}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="correo" class="form-label">Correo electrónico</label>
+                            <input type="email" class="form-control" id="correo"
+                                   th:field="*{correo}" th:errorclass="is-invalid" maxlength="120">
+                            <div class="invalid-feedback" th:errors="*{correo}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="clave" class="form-label"
+                                   th:text="${esNuevo} ? 'Contraseña (mínimo 8 caracteres)' : 'Nueva contraseña (déjala vacía para no cambiarla)'">Contraseña</label>
+                            <input type="password" class="form-control" id="clave"
+                                   th:field="*{clave}" th:errorclass="is-invalid"
+                                   maxlength="72" autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{clave}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label d-block">Roles</label>
+                            <div class="form-check form-check-inline" th:each="r : ${todosRoles}">
+                                <input class="form-check-input" type="checkbox"
+                                       th:field="*{roles}" th:value="${r.nombreRol}">
+                                <label class="form-check-label" th:for="${#ids.prev('roles')}"
+                                       th:text="${r.nombreRol}">ROL</label>
+                            </div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('roles')}"
+                                 th:errors="*{roles}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-cz">Guardar</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/admin/usuarios}">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

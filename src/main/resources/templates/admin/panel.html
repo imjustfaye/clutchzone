@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel de métricas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-1">Panel de métricas</h1>
+    <p class="text-muted">Resumen global de la plataforma, calculado con los datos vigentes.</p>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <!-- Usuarios por rol -->
+    <h2 class="h5 mt-4">Usuarios por rol
+        <small class="text-muted fs-6" th:text="'(' + ${totalUsuarios} + ' cuentas en total)'"></small>
+    </h2>
+    <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg" th:each="r : ${usuariosPorRol}">
+            <div class="card card-cz h-100"><div class="card-body text-center">
+                <div class="display-6" th:text="${r.value}">0</div>
+                <div class="text-muted small" th:text="${r.key}">ROL</div>
+            </div></div>
+        </div>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Un usuario con dos roles (por ejemplo Jugador y Coach) cuenta en ambos.</p>
+
+    <!-- Torneos por estado -->
+    <h2 class="h5 mt-4">Torneos por estado</h2>
+    <div class="row g-3">
+        <div class="col-6 col-md-3" th:each="e : ${torneosPorEstado}">
+            <div class="card card-cz h-100"><div class="card-body text-center">
+                <div class="display-6" th:text="${e.value}">0</div>
+                <div class="text-muted small" th:text="${e.key.etiqueta}">Estado</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <!-- Partidas jugadas -->
+        <div class="col-lg-4">
+            <h2 class="h5 mt-3">Partidas jugadas</h2>
+            <div class="card card-cz"><div class="card-body text-center">
+                <div class="display-5" th:text="${partidasJugadas}">0</div>
+                <div class="text-muted small">Sin contar las anuladas</div>
+            </div></div>
+        </div>
+
+        <!-- Jugadores con más partidas -->
+        <div class="col-lg-8">
+            <h2 class="h5 mt-3">Los 5 jugadores con más partidas</h2>
+            <div class="alert alert-secondary" th:if="${#lists.isEmpty(topJugadores)}">
+                Todavía no hay partidas jugadas.
+            </div>
+            <div class="card card-cz" th:unless="${#lists.isEmpty(topJugadores)}">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr><th>#</th><th>Jugador</th><th class="text-end">Partidas</th>
+                            <th class="text-end">Victorias</th><th class="text-end">Puntos</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="j, st : ${topJugadores}">
+                            <td th:text="${st.count}">1</td>
+                            <td th:text="${j.nombreUsuario}">usuario</td>
+                            <td class="text-end" th:text="${j.partidas}">0</td>
+                            <td class="text-end" th:text="${j.victorias}">0</td>
+                            <td class="text-end" th:text="${j.puntos}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

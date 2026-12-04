@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Mi perfil')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <h1 class="h2 mb-3">Mi perfil</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card card-cz h-100"><div class="card-body">
+                <h2 class="h5 mb-3">Mis datos</h2>
+                <dl class="row mb-3">
+                    <dt class="col-sm-4">Usuario</dt>
+                    <dd class="col-sm-8" th:text="${usuario.nombreUsuario}">usuario</dd>
+                    <dt class="col-sm-4">Nombre</dt>
+                    <dd class="col-sm-8" th:text="${usuario.nombreCompleto}">Nombre completo</dd>
+                    <dt class="col-sm-4">Correo</dt>
+                    <dd class="col-sm-8" th:text="${usuario.correo}">correo@ejemplo.com</dd>
+                    <dt class="col-sm-4">Roles</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-secondary me-1" th:each="r : ${roles}" th:text="${r}">ROL</span>
+                    </dd>
+                </dl>
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/cambiar-clave}">Cambiar contraseña</a>
+            </div></div>
+        </div>
+
+        <!-- Activación opcional del rol Coach (SDD-07): solo para quien es Jugador -->
+        <div class="col-lg-5" sec:authorize="hasRole('JUGADOR')">
+            <div class="card card-cz h-100"><div class="card-body">
+                <h2 class="h5">Rol Coach</h2>
+                <p class="text-muted">
+                    Un Coach crea equipos (uno por videojuego), agrega jugadores y los inscribe en torneos por equipos.
+                    Conservas tu rol de Jugador con la misma cuenta.
+                </p>
+                <form th:unless="${esCoach}" th:action="@{/jugador/activar-coach}" method="post">
+                    <button type="submit" class="btn btn-cz">Activar rol Coach</button>
+                </form>
+                <div class="alert alert-success mb-0" th:if="${esCoach}">Tu cuenta ya tiene el rol Coach.</div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- ============================ JUGADOR ============================ -->
+    <section sec:authorize="hasRole('JUGADOR')">
+        <h2 class="panel-titulo">Jugador</h2>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4"><div class="card card-cz"><div class="card-body text-center">
+                <div class="display-6" th:text="${totalPartidas}">0</div><div class="text-muted">Partidas jugadas</div>
+            </div></div></div>
+            <div class="col-sm-4"><div class="card card-cz"><div class="card-body text-center">
+                <div class="display-6 stat-win" th:text="${totalVictorias}">0</div><div class="text-muted">Victorias</div>
+            </div></div></div>
+            <div class="col-sm-4"><div class="card card-cz"><div class="card-body text-center">
+                <div class="display-6" th:text="${totalPuntos}">0</div>
+                <div class="text-muted">Puntos acumulados</div>
+            </div></div></div>
+        </div>
+        <p class="small mb-4"><a th:href="@{/jugador/estadisticas}">Ver mis estadísticas por videojuego</a></p>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h3 class="h5">Torneos activos y próximos</h3>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(torneosActivos)}">
+                    No estás inscrito en ningún torneo activo. <a th:href="@{/torneos}">Mira los torneos abiertos</a>.
+                </div>
+                <div class="card card-cz mb-4" th:unless="${#lists.isEmpty(torneosActivos)}">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr><th>Torneo</th><th>Videojuego</th><th>Cómo participo</th><th>Mi inscripción</th><th>Estado del torneo</th><th>Inicio</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${torneosActivos}">
+                                <td th:text="${p.torneo.nombre}">Copa Clutch</td>
+                                <td th:text="${p.torneo.videojuego.nombre}">Valorant</td>
+                                <td th:text="${p.como}">Individual</td>
+                                <td>
+                                    <span class="badge" th:if="${p.estado != null}" th:classappend="${p.estado.name() == 'APROBADA'} ? 'bg-success' : (${p.estado.name() == 'RECHAZADA'} ? 'bg-danger' : 'bg-warning text-dark')"
+                                          th:text="${p.estado.etiqueta}">Pendiente</span>
+                                    <span class="text-muted" th:if="${p.estado == null}">Sin dato</span>
+                                </td>
+                                <td><span class="badge" th:classappend="${p.torneo.estado.name() == 'BORRADOR'} ? 'bg-secondary' : (${p.torneo.estado.name() == 'INSCRIPCIONES'} ? 'bg-info' : (${p.torneo.estado.name() == 'EN_CURSO'} ? 'bg-warning text-dark' : 'bg-success'))"
+                                          th:text="${p.torneo.estado.etiqueta}">En curso</span></td>
+                                <td th:text="${#temporals.format(p.torneo.fechaInicio, 'dd/MM/yyyy HH:mm')}">05/12/2026 18:00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <h3 class="h5">Historial de torneos</h3>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(torneosHistorial)}">
+                    Todavía no has terminado ningún torneo.
+                </div>
+                <div class="card card-cz" th:unless="${#lists.isEmpty(torneosHistorial)}">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr><th>Torneo</th><th>Videojuego</th><th>Cómo participaste</th><th>Terminó</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${torneosHistorial}">
+                                <td>
+                                    <span th:text="${p.torneo.nombre}">Copa Clutch</span>
+                                    <span class="premio small ms-2" th:if="${p.torneo.premio != null}" th:text="${p.torneo.premio}">Trofeo</span>
+                                </td>
+                                <td th:text="${p.torneo.videojuego.nombre}">Valorant</td>
+                                <td th:text="${p.como}">Individual</td>
+                                <td th:text="${#temporals.format(p.torneo.fechaFin, 'dd/MM/yyyy')}">06/12/2026</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <h3 class="h5">Mis equipos</h3>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(equiposComoJugador)}">
+                    Todavía no perteneces a ningún equipo. Un Coach puede agregarte con tu nombre de usuario.
+                </div>
+                <div class="card card-cz" th:unless="${#lists.isEmpty(equiposComoJugador)}">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item" th:each="m : ${equiposComoJugador}">
+                            <strong th:text="${m.equipo.nombre}">Halcones Rojos</strong>
+                            <div class="small text-muted" th:text="${m.equipo.videojuego.nombre}">Valorant</div>
+                            <div class="small text-muted">Coach: <span th:text="${m.equipo.coach.nombreUsuario}">neo_21</span></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ COACH ============================ -->
+    <section sec:authorize="hasRole('COACH')">
+        <h2 class="panel-titulo">Coach</h2>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h3 class="h5">Equipos que dirijo</h3>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(equiposDirigidos)}">
+                    Aún no tienes equipos. Crea el primero con el formulario.
+                </div>
+                <div class="card card-cz mb-4" th:unless="${#lists.isEmpty(equiposDirigidos)}">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr><th>Equipo</th><th>Videojuego</th><th>Jugadores</th><th class="text-end">Acciones</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="e : ${equiposDirigidos}">
+                                <td th:text="${e.nombre}">Halcones Rojos</td>
+                                <td th:text="${e.videojuego.nombre}">Valorant</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${activosEquipo[e.id] == e.videojuego.jugadoresPorEquipo} ? 'bg-success' : 'bg-warning text-dark'"
+                                          th:text="${activosEquipo[e.id]} + ' / ' + ${e.videojuego.jugadoresPorEquipo}">4 / 5</span>
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/coach/equipos/{id}(id=${e.id})}">Gestionar</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <h3 class="h5">Inscripciones de mis equipos</h3>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(inscripcionesEquipos)}">
+                    Tus equipos no están inscritos en ningún torneo. <a th:href="@{/torneos}">Mira los torneos abiertos</a>.
+                </div>
+                <div class="card card-cz" th:unless="${#lists.isEmpty(inscripcionesEquipos)}">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr><th>Equipo</th><th>Torneo</th><th>Inscripción</th><th>Estado del torneo</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="i : ${inscripcionesEquipos}">
+                                <td th:text="${i.equipo.nombre}">Halcones Rojos</td>
+                                <td th:text="${i.torneo.nombre}">Copa Clutch</td>
+                                <td><span class="badge" th:classappend="${i.estado.name() == 'APROBADA'} ? 'bg-success' : (${i.estado.name() == 'RECHAZADA'} ? 'bg-danger' : 'bg-warning text-dark')" th:text="${i.estado.etiqueta}">Pendiente</span></td>
+                                <td><span class="badge" th:classappend="${i.torneo.estado.name() == 'BORRADOR'} ? 'bg-secondary' : (${i.torneo.estado.name() == 'INSCRIPCIONES'} ? 'bg-info' : (${i.torneo.estado.name() == 'EN_CURSO'} ? 'bg-warning text-dark' : 'bg-success'))" th:text="${i.torneo.estado.etiqueta}">En curso</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crear un equipo sin salir del panel -->
+            <div class="col-lg-4">
+                <h3 class="h5">Crear un equipo</h3>
+                <div class="card card-cz"><div class="card-body">
+                    <form th:action="@{/coach/equipos}" method="post">
+                        <div class="mb-3">
+                            <label for="equipoNombre" class="form-label">Nombre del equipo</label>
+                            <input type="text" class="form-control" id="equipoNombre" name="nombre" maxlength="80" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="equipoJuego" class="form-label">Videojuego</label>
+                            <select class="form-select" id="equipoJuego" name="videojuegoId" required>
+                                <option value="">Selecciona...</option>
+                                <option th:each="v : ${videojuegos}" th:value="${v.id}"
+                                        th:text="${v.nombre} + ' (' + ${v.jugadoresPorEquipo} + ' por equipo)'">Valorant (5 por equipo)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-cz w-100">Crear equipo</button>
+                    </form>
+                </div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ ORGANIZADOR ============================ -->
+    <section sec:authorize="hasRole('ORGANIZADOR')">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+            <h2 class="panel-titulo flex-grow-1 mb-0">Organizador</h2>
+            <button class="btn btn-cz mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#nuevoTorneo"
+                    aria-expanded="false" aria-controls="nuevoTorneo">Nuevo torneo</button>
+        </div>
+
+        <!-- Crear un torneo sin salir del panel -->
+        <div class="collapse mt-3" id="nuevoTorneo">
+            <div class="card card-cz mb-4"><div class="card-body">
+                <h3 class="h5 mb-3">Nuevo torneo</h3>
+                <form th:action="@{/organizador/torneos}" th:object="${torneoForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label">Nombre del torneo</label>
+                            <input type="text" class="form-control" id="nombre" th:field="*{nombre}" maxlength="100" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="videojuegoId" class="form-label">Videojuego</label>
+                            <select class="form-select" id="videojuegoId" th:field="*{videojuegoId}" required>
+                                <option value="">Selecciona...</option>
+                                <option th:each="v : ${videojuegos}" th:value="${v.id}" th:text="${v.nombre}">Valorant</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="modalidad" class="form-label">Modalidad</label>
+                            <select class="form-select" id="modalidad" th:field="*{modalidad}" required>
+                                <option value="">Selecciona...</option>
+                                <option th:each="m : ${modalidades}" th:value="${m.name()}" th:text="${m.etiqueta}">Individual</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="cuposMaximos" class="form-label">Cupos máximos</label>
+                            <input type="number" min="2" class="form-control" id="cuposMaximos" th:field="*{cuposMaximos}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="fechaInicio" class="form-label">Inicio</label>
+                            <input type="datetime-local" class="form-control" id="fechaInicio" th:field="*{fechaInicio}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="fechaFin" class="form-label">Fin</label>
+                            <input type="datetime-local" class="form-control" id="fechaFin" th:field="*{fechaFin}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="premio" class="form-label">Premio <span class="text-muted">(opcional)</span></label>
+                            <input type="text" class="form-control" id="premio" th:field="*{premio}" maxlength="150"
+                                   placeholder="500.000 COP y trofeo">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-cz">Crear torneo</button>
+                        <span class="small text-muted ms-2">Nace en estado Borrador; después abres las inscripciones.</span>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+
+        <div class="row g-3 my-3">
+            <div class="col-6 col-md-3" th:each="e : ${torneosPorEstado}">
+                <div class="card card-cz h-100"><div class="card-body text-center">
+                    <div class="display-6" th:text="${e.value}">0</div>
+                    <div class="text-muted small" th:text="${e.key.etiqueta}">Borrador</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="alert alert-secondary" th:if="${#lists.isEmpty(misTorneos)}">
+            Aún no has creado torneos. Usa el botón <strong>Nuevo torneo</strong>.
+        </div>
+        <div class="card card-cz" th:unless="${#lists.isEmpty(misTorneos)}">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr><th>Torneo</th><th>Videojuego</th><th>Modalidad</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="t : ${misTorneos}">
+                        <td th:text="${t.nombre}">Copa Clutch</td>
+                        <td th:text="${t.videojuego.nombre}">Valorant</td>
+                        <td th:text="${t.modalidad.etiqueta}">Por equipos</td>
+                        <td><span class="badge" th:classappend="${t.estado.name() == 'BORRADOR'} ? 'bg-secondary' : (${t.estado.name() == 'INSCRIPCIONES'} ? 'bg-info' : (${t.estado.name() == 'EN_CURSO'} ? 'bg-warning text-dark' : 'bg-success'))" th:text="${t.estado.etiqueta}">Borrador</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-outline-secondary btn-sm" th:if="${t.estado.name() == 'BORRADOR'}"
+                               th:href="@{/organizador/torneos/{id}/editar(id=${t.id})}">Editar</a>
+                            <a class="btn btn-outline-secondary btn-sm" th:if="${t.estado.name() != 'BORRADOR'}"
+                               th:href="@{/organizador/torneos/{id}/inscripciones(id=${t.id})}">Inscripciones</a>
+                            <a class="btn btn-outline-secondary btn-sm"
+                               th:if="${t.estado.name() == 'EN_CURSO' or t.estado.name() == 'FINALIZADO'}"
+                               th:href="@{/organizador/torneos/{id}/partidas(id=${t.id})}">Partidas</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body pt-2">
+                <a class="small" th:href="@{/organizador/torneos}">Ver todos mis torneos y gestionarlos</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================ ADMINISTRADOR ============================ -->
+    <section sec:authorize="hasRole('ADMINISTRADOR')">
+        <h2 class="panel-titulo">Administración</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card card-cz h-100"><div class="card-body">
+                    <h3 class="h5">Panel de métricas</h3>
+                    <p class="text-muted">Usuarios por rol, torneos por estado y jugadores más activos.</p>
+                    <a th:href="@{/admin/panel}" class="btn btn-outline-secondary btn-sm">Abrir métricas</a>
+                </div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-cz h-100"><div class="card-body">
+                    <h3 class="h5">Usuarios y roles</h3>
+                    <p class="text-muted">Crea, edita e inactiva usuarios y asigna sus roles.</p>
+                    <a th:href="@{/admin/usuarios}" class="btn btn-outline-secondary btn-sm">Gestionar usuarios</a>
+                </div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-cz h-100"><div class="card-body">
+                    <h3 class="h5">Catálogo de videojuegos</h3>
+                    <p class="text-muted">Agrega, edita y desactiva los videojuegos disponibles.</p>
+                    <a th:href="@{/admin/videojuegos}" class="btn btn-outline-secondary btn-sm">Gestionar catálogo</a>
+                </div></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

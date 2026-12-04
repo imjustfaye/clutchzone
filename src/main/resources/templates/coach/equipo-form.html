@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo equipo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4">Nuevo equipo</h1>
+
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:action="@{/coach/equipos}" th:object="${equipoForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre del equipo</label>
+                            <input type="text" class="form-control" id="nombre"
+                                   th:field="*{nombre}" th:errorclass="is-invalid" maxlength="80">
+                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="videojuegoId" class="form-label">Videojuego</label>
+                            <select class="form-select" id="videojuegoId" th:field="*{videojuegoId}"
+                                    th:errorclass="is-invalid">
+                                <option value="">Selecciona...</option>
+                                <option th:each="v : ${videojuegos}" th:value="${v.id}"
+                                        th:text="${v.nombre} + ' (' + ${v.jugadoresPorEquipo} + ' por equipo)'">Juego</option>
+                            </select>
+                            <div class="form-text">Un equipo pertenece a un solo videojuego.</div>
+                            <div class="invalid-feedback" th:errors="*{videojuegoId}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-cz">Crear equipo</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/coach/equipos}">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

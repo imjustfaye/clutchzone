@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Videojuegos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-1">Videojuegos</h1>
+    <p class="text-muted">Juegos disponibles para torneos y equipos.</p>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="alert alert-secondary" th:if="${#lists.isEmpty(videojuegos)}">
+        Todavía no hay videojuegos activos en el catálogo.
+    </div>
+
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4" th:each="v : ${videojuegos}">
+            <div class="card card-cz h-100">
+                <div class="card-body">
+                    <h2 class="h5" th:text="${v.nombre}">Juego</h2>
+                    <p class="mb-1"><span class="badge bg-secondary" th:text="${v.genero}">Género</span></p>
+                    <p class="mb-1 text-muted small">Plataforma: <span th:text="${v.plataforma}">PC</span></p>
+                    <p class="mb-0 text-muted small">
+                        Jugadores por equipo: <strong th:text="${v.jugadoresPorEquipo}">5</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

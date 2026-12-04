@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nueva contraseña')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-3">Nueva contraseña</h1>
+
+                    <!-- Enlace vencido, usado o inválido (SDD-05) -->
+                    <div th:if="${tokenInvalido}">
+                        <div class="alert alert-danger">
+                            Este enlace no es válido o ya venció. Pide uno nuevo.
+                        </div>
+                        <a class="btn btn-cz w-100" th:href="@{/recuperar}">Pedir un enlace nuevo</a>
+                    </div>
+
+                    <form th:unless="${tokenInvalido}" th:action="@{/restablecer}"
+                          th:object="${restablecerForm}" method="post" novalidate>
+                        <input type="hidden" th:field="*{token}">
+
+                        <div class="mb-3">
+                            <label for="clave" class="form-label">Nueva contraseña (mínimo 8 caracteres)</label>
+                            <input type="password" class="form-control" id="clave"
+                                   th:field="*{clave}" th:errorclass="is-invalid"
+                                   maxlength="72" autocomplete="new-password" autofocus>
+                            <div class="invalid-feedback" th:errors="*{clave}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confirmarClave" class="form-label">Confirmar contraseña</label>
+                            <input type="password" class="form-control" id="confirmarClave"
+                                   th:field="*{confirmarClave}" th:errorclass="is-invalid"
+                                   maxlength="72" autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{confirmarClave}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-cz w-100">Guardar contraseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

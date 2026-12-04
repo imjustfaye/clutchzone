@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Torneos abiertos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-1">Torneos con inscripciones abiertas</h1>
+    <p class="text-muted">Los jugadores se inscriben en los torneos individuales; los Coaches inscriben a sus equipos.</p>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="alert alert-secondary" th:if="${#lists.isEmpty(torneos)}">
+        No hay torneos con inscripciones abiertas por ahora.
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="t : ${torneos}">
+            <div class="card card-cz h-100">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5" th:text="${t.nombre}">Torneo</h2>
+                    <p class="mb-1">
+                        <span class="badge bg-secondary" th:text="${t.videojuego.nombre}">Juego</span>
+                        <span class="badge bg-info text-dark" th:text="${t.modalidad.etiqueta}">Individual</span>
+                    </p>
+                    <p class="premio mb-2" th:if="${t.premio != null}"><i class="bi bi-trophy-fill me-1"></i><span th:text="${t.premio}">Trofeo</span></p>
+                    <p class="small text-muted mb-1">Cupos: <strong th:text="${t.cuposMaximos}">8</strong></p>
+                    <p class="small text-muted mb-3">
+                        <span th:text="${#temporals.format(t.fechaInicio, 'dd/MM/yyyy HH:mm')}">inicio</span>
+                        &rarr;
+                        <span th:text="${#temporals.format(t.fechaFin, 'dd/MM/yyyy HH:mm')}">fin</span>
+                    </p>
+
+                    <div class="mt-auto">
+                        <!-- Jugador autenticado, torneo individual -->
+                        <th:block sec:authorize="hasRole('JUGADOR')" th:if="${t.modalidad.name() == 'INDIVIDUAL'}">
+                            <span class="badge fs-6"
+                                  th:if="${mias.containsKey(t.id)}"
+                                  th:classappend="${mias.get(t.id).name() == 'APROBADA'} ? 'bg-success'
+                                      : (${mias.get(t.id).name() == 'RECHAZADA'} ? 'bg-danger' : 'bg-warning text-dark')"
+                                  th:text="'Tu inscripción: ' + ${mias.get(t.id).etiqueta}">Pendiente</span>
+                            <form th:unless="${mias.containsKey(t.id)}" method="post"
+                                  th:action="@{/torneos/{id}/inscribirse(id=${t.id})}">
+                                <button type="submit" class="btn btn-cz btn-sm">Inscribirme</button>
+                            </form>
+                        </th:block>
+
+                        <!-- Torneo por equipos (SDD-14) -->
+                        <th:block th:if="${t.modalidad.name() == 'POR_EQUIPOS'}">
+                            <th:block sec:authorize="hasRole('COACH')">
+                                <div class="small mb-2" th:each="i : ${equiposInscritos[t.id]}">
+                                    <span th:text="${i.equipo.nombre}">Equipo</span>:
+                                    <span class="badge"
+                                          th:classappend="${i.estado.name() == 'APROBADA'} ? 'bg-success'
+                                              : (${i.estado.name() == 'RECHAZADA'} ? 'bg-danger' : 'bg-warning text-dark')"
+                                          th:text="${i.estado.etiqueta}">Pendiente</span>
+                                </div>
+                                <form method="post" th:if="${!#lists.isEmpty(misEquipos)}"
+                                      th:action="@{/coach/torneos/{id}/inscribir(id=${t.id})}">
+                                    <select name="equipoId" class="form-select form-select-sm mb-2" required>
+                                        <option value="">Selecciona un equipo...</option>
+                                        <option th:each="e : ${misEquipos}" th:value="${e.id}"
+                                                th:text="${e.nombre} + ' — ' + ${e.videojuego.nombre} + ' (' + ${activosEquipo[e.id]} + '/' + ${e.videojuego.jugadoresPorEquipo} + ')'">Equipo</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-cz btn-sm">Inscribir equipo</button>
+                                </form>
+                                <a class="btn btn-outline-secondary btn-sm" th:if="${#lists.isEmpty(misEquipos)}"
+                                   th:href="@{/coach/equipos/nuevo}">Crea un equipo primero</a>
+                            </th:block>
+                            <p class="small text-muted mb-0" sec:authorize="!hasRole('COACH')">
+                                Torneo por equipos: la inscripción la hace el Coach.
+                            </p>
+                        </th:block>
+
+                        <!-- Visitante sin sesión -->
+                        <a class="btn btn-outline-secondary btn-sm" sec:authorize="!isAuthenticated()"
+                           th:if="${t.modalidad.name() == 'INDIVIDUAL'}" th:href="@{/login}">
+                            Ingresa para inscribirte
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

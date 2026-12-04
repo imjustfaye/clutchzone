@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis equipos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Mis equipos</h1>
+        <a class="btn btn-cz" th:href="@{/coach/equipos/nuevo}">Nuevo equipo</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card card-cz">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr><th>Equipo</th><th>Videojuego</th><th>Jugadores</th><th class="text-end">Acciones</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${equipos}">
+                    <td th:text="${e.nombre}">Equipo</td>
+                    <td th:text="${e.videojuego.nombre}">Juego</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${activos[e.id] == e.videojuego.jugadoresPorEquipo} ? 'bg-success' : 'bg-warning text-dark'"
+                              th:text="${activos[e.id]} + ' / ' + ${e.videojuego.jugadoresPorEquipo}">0 / 5</span>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary btn-sm"
+                           th:href="@{/coach/equipos/{id}(id=${e.id})}">Gestionar</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(equipos)}">
+                    <td colspan="4" class="text-center text-muted py-4">Aún no tienes equipos.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

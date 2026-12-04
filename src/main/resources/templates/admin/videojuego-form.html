@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${esNuevo} ? 'Nuevo videojuego' : 'Editar videojuego')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4" th:text="${esNuevo} ? 'Nuevo videojuego' : 'Editar videojuego'">Videojuego</h1>
+
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:object="${videojuego}" method="post" novalidate
+                          th:action="${esNuevo} ? @{/admin/videojuegos} : @{/admin/videojuegos/{id}(id=${videojuego.id})}">
+
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="nombre"
+                                   th:field="*{nombre}" th:errorclass="is-invalid" maxlength="80">
+                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="genero" class="form-label">Género</label>
+                            <input type="text" class="form-control" id="genero"
+                                   th:field="*{genero}" th:errorclass="is-invalid" maxlength="50">
+                            <div class="invalid-feedback" th:errors="*{genero}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="plataforma" class="form-label">Plataforma</label>
+                            <input type="text" class="form-control" id="plataforma"
+                                   th:field="*{plataforma}" th:errorclass="is-invalid" maxlength="50">
+                            <div class="invalid-feedback" th:errors="*{plataforma}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="jugadoresPorEquipo" class="form-label">Jugadores por equipo</label>
+                            <input type="number" min="1" class="form-control" id="jugadoresPorEquipo"
+                                   th:field="*{jugadoresPorEquipo}" th:errorclass="is-invalid">
+                            <div class="form-text">Usa 1 para juegos individuales.</div>
+                            <div class="invalid-feedback" th:errors="*{jugadoresPorEquipo}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-cz">Guardar</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/admin/videojuegos}">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

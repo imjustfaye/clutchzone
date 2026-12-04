@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Buscar jugadores')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-1">Buscar jugadores</h1>
+    <p class="text-muted">Busca por nombre de usuario para ver el perfil público y las estadísticas de un jugador.</p>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <form method="get" th:action="@{/jugadores}" class="row g-2 mb-4">
+        <div class="col-sm-8 col-md-6">
+            <input type="search" class="form-control" name="q" th:value="${q}" maxlength="50"
+                   placeholder="Nombre de usuario" aria-label="Nombre de usuario" autofocus>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-cz">Buscar</button>
+        </div>
+    </form>
+
+    <div class="alert alert-secondary" th:if="${buscado and #lists.isEmpty(resultados)}">
+        No se encontraron jugadores para «<span th:text="${q}">texto</span>».
+    </div>
+
+    <div class="card card-cz" th:unless="${#lists.isEmpty(resultados)}">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center"
+                th:each="nombre : ${resultados}">
+                <span th:text="${nombre}">usuario</span>
+                <a class="btn btn-outline-secondary btn-sm"
+                   th:href="@{/jugadores/perfil(usuario=${nombre})}">Ver perfil</a>
+            </li>
+        </ul>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

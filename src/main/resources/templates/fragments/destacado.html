@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Torneo destacado. Usa los atributos del modelo: destacado, cuposAprobados, cuposLibres y porcentajeCupos.
+     Se incluye en la landing y en el lobby con: th:replace="~{fragments/destacado :: destacado}" -->
+<div th:fragment="destacado" class="destacado" th:if="${destacado != null}">
+    <div class="destacado-info">
+        <span class="badge bg-info">Torneo destacado</span>
+        <h2 class="h1 mt-3 mb-2" th:text="${destacado.nombre}">Copa Clutch</h2>
+        <p class="mb-3">
+            <span class="badge bg-secondary" th:text="${destacado.videojuego.nombre}">Valorant</span>
+            <span class="badge bg-info" th:text="${destacado.modalidad.etiqueta}">Por equipos</span>
+        </p>
+        <p class="text-muted mb-4">
+            Del <span th:text="${#temporals.format(destacado.fechaInicio, 'dd/MM/yyyy HH:mm')}">05/12/2026 18:00</span>
+            al <span th:text="${#temporals.format(destacado.fechaFin, 'dd/MM/yyyy HH:mm')}">06/12/2026 22:00</span>
+        </p>
+
+        <div class="progress mb-2" role="progressbar" aria-label="Cupos aprobados"
+             th:attr="aria-valuenow=${porcentajeCupos}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" th:style="'width: ' + ${porcentajeCupos} + '%'" style="width: 37%"></div>
+        </div>
+        <p class="small text-muted mb-4">
+            <span th:text="${cuposAprobados}">3</span> de <span th:text="${destacado.cuposMaximos}">8</span> cupos aprobados:
+            <strong th:text="${cuposLibres == 0} ? 'cupos completos' : (${cuposLibres == 1} ? 'queda 1 cupo' : 'quedan ' + ${cuposLibres} + ' cupos')">quedan 5 cupos</strong>
+        </p>
+
+        <a class="btn btn-cz btn-lg" th:href="@{/torneos}">Ver e inscribirme</a>
+    </div>
+
+    <div class="destacado-premio" th:if="${destacado.premio != null}">
+        <i class="bi bi-trophy-fill"></i>
+        <span class="premio-etiqueta">Premio</span>
+        <strong class="premio-valor" th:text="${destacado.premio}">500.000 COP y trofeo</strong>
+    </div>
+</div>
+
+</body>
+</html>

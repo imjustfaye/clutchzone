@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis estadísticas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-1">Mis estadísticas</h1>
+    <p class="text-muted">
+        Se calculan con tus partidas jugadas. Las partidas anuladas por el Organizador no cuentan.
+    </p>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row g-3 mb-4" th:unless="${#lists.isEmpty(estadisticas)}">
+        <div class="col-sm-4"><div class="card card-cz"><div class="card-body text-center">
+            <div class="display-6" th:text="${totalPartidas}">0</div><div class="text-muted">Partidas jugadas</div>
+        </div></div></div>
+        <div class="col-sm-4"><div class="card card-cz"><div class="card-body text-center">
+            <div class="display-6 stat-win" th:text="${totalVictorias}">0</div><div class="text-muted">Victorias</div>
+        </div></div></div>
+        <div class="col-sm-4"><div class="card card-cz"><div class="card-body text-center">
+            <div class="display-6" th:text="${totalPuntos}">0</div><div class="text-muted">Puntos acumulados</div>
+        </div></div></div>
+    </div>
+
+    <div class="alert alert-secondary" th:if="${#lists.isEmpty(estadisticas)}">
+        Todavía no tienes partidas jugadas. Inscríbete en un torneo desde
+        <a th:href="@{/torneos}">Torneos</a>.
+    </div>
+
+    <div class="card card-cz" th:unless="${#lists.isEmpty(estadisticas)}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Videojuego</th><th class="text-end">Partidas</th><th class="text-end">Victorias</th>
+                    <th class="text-end">Derrotas</th><th class="text-end">% victorias</th><th class="text-end">Puntos</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${estadisticas}">
+                    <td th:text="${e.videojuego}">Juego</td>
+                    <td class="text-end" th:text="${e.partidas}">10</td>
+                    <td class="text-end" th:text="${e.victorias}">6</td>
+                    <td class="text-end" th:text="${e.derrotas}">4</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(e.porcentajeVictorias, 1, 0)} + ' %'">60 %</td>
+                    <td class="text-end" th:text="${e.puntos}">120</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

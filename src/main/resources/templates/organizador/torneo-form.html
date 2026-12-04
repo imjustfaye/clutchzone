@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${esNuevo} ? 'Nuevo torneo' : 'Editar torneo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4" th:text="${esNuevo} ? 'Nuevo torneo' : 'Editar torneo'">Torneo</h1>
+
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:object="${torneoForm}" method="post" novalidate
+                          th:action="${esNuevo} ? @{/organizador/torneos} : @{/organizador/torneos/{id}(id=${torneoId})}">
+
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre del torneo</label>
+                            <input type="text" class="form-control" id="nombre"
+                                   th:field="*{nombre}" th:errorclass="is-invalid" maxlength="100">
+                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="videojuegoId" class="form-label">Videojuego</label>
+                                <select class="form-select" id="videojuegoId" th:field="*{videojuegoId}"
+                                        th:errorclass="is-invalid">
+                                    <option value="">Selecciona...</option>
+                                    <option th:each="v : ${videojuegos}" th:value="${v.id}"
+                                            th:text="${v.nombre}">Juego</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{videojuegoId}"></div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="modalidad" class="form-label">Modalidad</label>
+                                <select class="form-select" id="modalidad" th:field="*{modalidad}"
+                                        th:errorclass="is-invalid">
+                                    <option value="">Selecciona...</option>
+                                    <option th:each="m : ${modalidades}" th:value="${m.name()}"
+                                            th:text="${m.etiqueta}">Individual</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{modalidad}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="cuposMaximos" class="form-label">Cupos máximos</label>
+                            <input type="number" min="2" class="form-control" id="cuposMaximos"
+                                   th:field="*{cuposMaximos}" th:errorclass="is-invalid">
+                            <div class="form-text">Formato: eliminación directa.</div>
+                            <div class="invalid-feedback" th:errors="*{cuposMaximos}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="premio" class="form-label">Premio <span class="text-muted">(opcional)</span></label>
+                            <input type="text" class="form-control" id="premio"
+                                   th:field="*{premio}" th:errorclass="is-invalid" maxlength="150"
+                                   placeholder="Por ejemplo: 500.000 COP y un trofeo">
+                            <div class="form-text">Se muestra a los jugadores en el listado de torneos y en la portada.</div>
+                            <div class="invalid-feedback" th:errors="*{premio}"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="fechaInicio" class="form-label">Inicio</label>
+                                <input type="datetime-local" class="form-control" id="fechaInicio"
+                                       th:field="*{fechaInicio}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{fechaInicio}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="fechaFin" class="form-label">Fin</label>
+                                <input type="datetime-local" class="form-control" id="fechaFin"
+                                       th:field="*{fechaFin}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{fechaFin}"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-cz">Guardar</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/organizador/torneos}">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

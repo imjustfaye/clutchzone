@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recuperar contraseña')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-3">Recuperar contraseña</h1>
+                    <p class="text-muted small">
+                        Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.
+                    </p>
+
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:action="@{/recuperar}" th:object="${recuperarForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="correo" class="form-label">Correo electrónico</label>
+                            <input type="email" class="form-control" id="correo"
+                                   th:field="*{correo}" th:errorclass="is-invalid"
+                                   maxlength="120" autocomplete="email" autofocus>
+                            <div class="invalid-feedback" th:errors="*{correo}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-cz w-100">Enviar enlace</button>
+                    </form>
+
+                    <hr>
+                    <p class="small mb-0"><a th:href="@{/login}">Volver a ingresar</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

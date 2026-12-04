@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ingresar')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card card-cz">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4">Ingresar a ClutchZone</h1>
+
+                    <!-- Mensajes del login: nunca se revela cuál dato falló (SDD-03) -->
+                    <div class="alert alert-danger" th:if="${param.error}">
+                        Credenciales incorrectas o cuenta inactiva.
+                    </div>
+                    <div class="alert alert-success" th:if="${param.logout}">
+                        Sesión cerrada correctamente.
+                    </div>
+                    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Nombre de usuario</label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   required autofocus autocomplete="username">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   required autocomplete="current-password">
+                        </div>
+                        <button type="submit" class="btn btn-cz w-100">Ingresar</button>
+                    </form>
+
+                    <hr>
+                    <div class="d-flex justify-content-between small">
+                        <a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a>
+                        <a th:href="@{/registro}">Crear cuenta</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
